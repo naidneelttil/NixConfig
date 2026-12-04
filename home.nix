@@ -17,6 +17,8 @@
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
+  #allow unfree
+  nixpkgs.config.allowUnfree = true;
 
   home.packages = with pkgs; [
     # # Adds the 'hello' command to your environment. It prints a friendly
@@ -38,6 +40,7 @@
     tldr   
     gcc
     mpich
+    claude-code
   #  libcanberra-gtk3
  #   gtk4
 #    ciscoPacketTracer8
