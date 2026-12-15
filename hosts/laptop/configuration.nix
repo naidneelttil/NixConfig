@@ -185,6 +185,9 @@ services.ollama = {
   documentation.doc.enable = false;
 
   environment.systemPackages = with pkgs; [
+  odin
+  discord-canary
+  xdg-desktop-portal-gnome
   pkgs-unstable.pi-coding-agent
   ffmpeg 
   kdePackages.kdenlive

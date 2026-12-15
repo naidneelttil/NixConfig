@@ -1,4 +1,4 @@
- { config, pkgs, ... }:
+ { config, pkgs, lib, ... }:
 
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -34,7 +34,6 @@
     gping
     hyperfine
     duf
-    neovim  
     emacs
     hyfetch
     tldr   
@@ -97,6 +96,28 @@
 
   home.sessionVariables = {
     EDITOR = "nvim";
+  };
+
+  programs.neovim = {
+    enable = true;
+    withRuby = false;
+    withPython3 = false;
+    plugins = [
+      pkgs.vimPlugins.kanagawa-nvim
+      (pkgs.vimUtils.buildVimPlugin {
+        name = "odin-vim";
+        src = pkgs.fetchFromGitHub {
+          owner = "tetralux";
+          repo = "odin.vim";
+          rev = "master";
+          sha256 = "sha256-dfSSaKthDUBg5vvs62yxBgq/kHzOn4myi+jbiS+9PnY=";
+        };
+      })
+    ];
+    extraLuaConfig = ''
+      vim.cmd.colorscheme("kanagawa")
+      vim.opt.number = true
+    '';
   };
 
   # Let Home Manager install and manage itself.

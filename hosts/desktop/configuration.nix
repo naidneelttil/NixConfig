@@ -187,6 +187,7 @@ services.ollama = {
   documentation.doc.enable = false;
   environment.systemPackages = with pkgs; [
   pkgs-unstable.pi-coding-agent
+  odin
   brightnessctl
   rustscan 
   mediawriter
