@@ -122,7 +122,7 @@
         };
       })
     ];
-    extraLuaConfig = ''
+    initLua = ''
       vim.cmd.colorscheme("kanagawa")
       vim.opt.number = true
       vim.api.nvim_set_hl(0, "LineNr", { bg = "NONE" })
@@ -219,7 +219,6 @@
         }
     }
 
-    spawn-at-startup "exec_always killall -q waybar; waybar"
     spawn-at-startup "swaybg" "-i" "${./wall.jpg}" "-m" "fill"
 
     hotkey-overlay {
@@ -392,6 +391,407 @@
         Mod+Shift+P { power-off-monitors; }
     }
   '';
+  };
+
+  programs.waybar = {
+    enable = true;
+    settings = [
+      {
+        margin = "20 20 0 20";
+        "modules-left" = [ "niri/workspaces" "niri/language" "keyboard-state" ];
+        "modules-center" = [ "clock" "custom/weather" ];
+        "modules-right" = [ "pulseaudio" "custom/mem" "backlight" "battery" "tray" ];
+
+        "niri/workspaces" = {};
+
+        "niri/language" = {
+          format = "{} ";
+          "min-length" = 5;
+          tooltip = false;
+        };
+
+        "keyboard-state" = {
+          capslock = true;
+          format = "{name} {icon} ";
+          "format-icons" = {
+            locked = " ";
+            unlocked = "";
+          };
+        };
+
+        "clock" = {
+          "tooltip-format" = "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>";
+          format = "{:%a, %d %b, %I:%M %p}";
+        };
+
+        "custom/weather" = {
+          format = "{}";
+          tooltip = true;
+          interval = 1800;
+          exec = "$HOME/.config/waybar/scripts/wttr.py";
+          "return-type" = "json";
+        };
+
+        "pulseaudio" = {
+          "reverse-scrolling" = 1;
+          format = "{volume}% {icon} {format_source}";
+          "format-bluetooth" = "{volume}% {icon} {format_source}";
+          "format-bluetooth-muted" = " {icon} {format_source}";
+          "format-muted" = "婢 {format_source}";
+          "format-source" = "{volume}% ";
+          "format-source-muted" = "";
+          "format-icons" = {
+            headphone = "";
+            "hands-free" = "";
+            headset = "";
+            phone = "";
+            portable = "";
+            car = "";
+            default = [ "奄" "奔" "墳" ];
+          };
+          "on-click" = "pavucontrol";
+          "min-length" = 13;
+        };
+
+        "custom/mem" = {
+          format = "{} ";
+          interval = 3;
+          exec = "free -h | awk '/Mem:/{printf $3}'";
+          tooltip = false;
+        };
+
+        "backlight" = {
+          device = "intel_backlight";
+          format = "{percent}% {icon}";
+          "format-icons" = [ "" "" "" "" "" "" "" ];
+          "min-length" = 7;
+        };
+
+        "battery" = {
+          states = {
+            warning = 30;
+            critical = 15;
+          };
+          format = "{capacity}% {icon}";
+          "format-charging" = "{capacity}% ";
+          "format-plugged" = "{capacity}% ";
+          "format-alt" = "{time} {icon}";
+          "format-icons" = [ "" "" "" "" "" "" "" "" "" "" ];
+          "on-update" = "$HOME/.config/waybar/scripts/check_battery.sh";
+        };
+
+        "tray" = {
+          "icon-size" = 16;
+          spacing = 0;
+        };
+      }
+    ];
+    style = ''
+      * {
+          border: none;
+          border-radius: 0;
+          font-family: Liberation Mono;
+          min-height: 20px;
+      }
+
+      window#waybar {
+          background: transparent;
+      }
+
+      window#waybar.hidden {
+          opacity: 0.2;
+      }
+
+      #workspaces {
+          margin-right: 8px;
+          border-radius: 10px;
+          transition: none;
+          background: #383c4a;
+      }
+
+      #workspaces button {
+          transition: none;
+          color: #7c818c;
+          background: transparent;
+          padding: 5px;
+          font-size: 18px;
+      }
+
+      #workspaces button:hover {
+          transition: none;
+          box-shadow: inherit;
+          text-shadow: inherit;
+          border-radius: inherit;
+          color: #383c4a;
+          background: #7c818c;
+      }
+
+      #workspaces button.active {
+          color: white;
+      }
+
+      #language {
+          padding-left: 16px;
+          padding-right: 8px;
+          border-radius: 10px 0px 0px 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #keyboard-state {
+          margin-right: 8px;
+          padding-right: 16px;
+          border-radius: 0px 10px 10px 0px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #mode {
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #clock {
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px 0px 0px 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #custom-weather {
+          padding-right: 16px;
+          border-radius: 0px 10px 10px 0px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #pulseaudio {
+          margin-right: 8px;
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #pulseaudio.muted {
+          background-color: #90b1b1;
+          color: #2a5c45;
+      }
+
+      #custom-mem {
+          margin-right: 8px;
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #backlight {
+          margin-right: 8px;
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #battery {
+          margin-right: 8px;
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      #battery.charging {
+          color: #ffffff;
+          background-color: #26A65B;
+      }
+
+      #battery.warning:not(.charging) {
+          background-color: #ffbe61;
+          color: black;
+      }
+
+      #battery.critical:not(.charging) {
+          background-color: #f53c3c;
+          color: #ffffff;
+          animation-name: blink;
+          animation-duration: 0.5s;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+          animation-direction: alternate;
+      }
+
+      #tray {
+          padding-left: 16px;
+          padding-right: 16px;
+          border-radius: 10px;
+          transition: none;
+          color: #ffffff;
+          background: #383c4a;
+      }
+
+      @keyframes blink {
+          to {
+              background-color: #ffffff;
+              color: #000000;
+          }
+      }
+    '';
+  };
+
+  home.file.".config/waybar/scripts/wttr.py" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env python3
+
+      import json
+      import requests
+      from datetime import datetime
+
+      WEATHER_CODES = {
+          '113': '☀️',
+          '116': '⛅️',
+          '119': '☁️',
+          '122': '☁️',
+          '143': '🌫',
+          '176': '🌦',
+          '179': '🌧',
+          '182': '🌧',
+          '185': '🌧',
+          '200': '⛈',
+          '227': '🌨',
+          '230': '❄️',
+          '248': '🌫',
+          '260': '🌫',
+          '263': '🌦',
+          '266': '🌦',
+          '281': '🌧',
+          '284': '🌧',
+          '293': '🌦',
+          '296': '🌦',
+          '299': '🌧',
+          '302': '🌧',
+          '305': '🌧',
+          '308': '🌧',
+          '311': '🌧',
+          '314': '🌧',
+          '317': '🌧',
+          '320': '🌨',
+          '323': '🌨',
+          '326': '🌨',
+          '329': '❄️',
+          '332': '❄️',
+          '335': '❄️',
+          '338': '❄️',
+          '350': '🌧',
+          '353': '🌦',
+          '356': '🌧',
+          '359': '🌧',
+          '362': '🌧',
+          '365': '🌧',
+          '368': '🌨',
+          '371': '❄️',
+          '374': '🌧',
+          '377': '🌧',
+          '386': '⛈',
+          '389': '🌩',
+          '392': '⛈',
+          '395': '❄️'
+      }
+
+      data = {}
+
+      weather = requests.get("https://wttr.in/?format=j1").json()
+
+      def format_time(time):
+          return time.replace("00", "").zfill(2)
+
+      def format_temp(temp):
+          return (temp+"°").ljust(3)
+
+      def format_chances(hour):
+          chances = {
+              "chanceoffog": "Fog",
+              "chanceoffrost": "Frost",
+              "chanceofovercast": "Overcast",
+              "chanceofrain": "Rain",
+              "chanceofsnow": "Snow",
+              "chanceofsunshine": "Sunshine",
+              "chanceofthunder": "Thunder",
+              "chanceofwindy": "Wind"
+          }
+          conditions = []
+          for event in chances.keys():
+              if int(hour[event]) > 0:
+                  conditions.append(chances[event]+" "+hour[event]+"%")
+          return ", ".join(conditions)
+
+      data['text'] = WEATHER_CODES[weather['current_condition'][0]['weatherCode']] + \
+          " " + weather['current_condition'][0]['FeelsLikeC']+ "°"
+
+      data['tooltip'] = f"<b>{weather['current_condition'][0]['weatherDesc'][0]['value']} {weather['current_condition'][0]['temp_C']}°</b>\n"
+      data['tooltip'] += f"Feels like: {weather['current_condition'][0]['FeelsLikeC']}°\n"
+      data['tooltip'] += f"Wind: {weather['current_condition'][0]['windspeedKmph']}Km/h\n"
+      data['tooltip'] += f"Humidity: {weather['current_condition'][0]['humidity']}%\n"
+      for i, day in enumerate(weather['weather']):
+          data['tooltip'] += f"\n<b>"
+          if i == 0:
+              data['tooltip'] += "Today, "
+          if i == 1:
+              data['tooltip'] += "Tomorrow, "
+          data['tooltip'] += f"{day['date']}</b>\n"
+          data['tooltip'] += f"⬆️ {day['maxtempC']}° ⬇️ {day['mintempC']}° "
+          data['tooltip'] += f" {day['astronomy'][0]['sunrise']}  {day['astronomy'][0]['sunset']}\n"
+          for hour in day['hourly']:
+              if i == 0:
+                  if int(format_time(hour['time'])) < datetime.now().hour-2:
+                      continue
+              data['tooltip'] += f"{format_time(hour['time'])} {WEATHER_CODES[hour['weatherCode']]} {format_temp(hour['FeelsLikeC'])} {hour['weatherDesc'][0]['value']}, {format_chances(hour)}\n"
+
+      print(json.dumps(data))
+    '';
+  };
+
+  home.file.".config/waybar/scripts/check_battery.sh" = {
+    executable = true;
+    text = ''
+      #!/bin/sh
+
+      bat=/sys/class/power_supply/BAT0
+      CRIT=''${1:-15}
+
+      FILE=~/.config/waybar/scripts/notified
+
+      stat=$(cat $bat/status)
+      perc=$(cat $bat/capacity)
+
+      if [[ $perc -le $CRIT ]] && [[ $stat == "Discharging" ]]; then
+        if [[ ! -f "$FILE" ]]; then
+          notify-send --urgency=critical --icon=dialog-warning "Battery Low" "Current charge: $perc%"
+          touch $FILE
+        fi
+      elif [[ -f "$FILE" ]]; then
+        rm $FILE
+      fi
+    '';
   };
 
   # Let Home Manager install and manage itself.
