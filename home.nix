@@ -437,7 +437,7 @@
           format = "{volume}% {icon} {format_source}";
           "format-bluetooth" = "{volume}% {icon} {format_source}";
           "format-bluetooth-muted" = " {icon} {format_source}";
-          "format-muted" = "婢 {format_source}";
+          "format-muted" = "muted {format_source}";
           "format-source" = "{volume}% ";
           "format-source-muted" = "";
           "format-icons" = {
@@ -447,7 +447,7 @@
             phone = "";
             portable = "";
             car = "";
-            default = [ "奄" "奔" "墳" ];
+            default = [ "low" "med" "high" ];
           };
           "on-click" = "pavucontrol";
           "min-length" = 13;
